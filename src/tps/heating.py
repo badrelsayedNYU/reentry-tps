@@ -1,4 +1,4 @@
-"""Stagnation-point convective heating (spec §3).
+"""Stagnation-point convective heating.
 
     Sutton–Graves:  q_conv = k sqrt(rho / R_n) V^3,  k = 1.7415e-4 kg^(1/2)/m for Earth air (SI -> W/m^2)
                     (Sutton & Graves, NASA TR R-376, 1971)

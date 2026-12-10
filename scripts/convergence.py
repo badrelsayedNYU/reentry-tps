@@ -1,4 +1,4 @@
-"""Validation 6 (spec section 5.6): bondline peak temperature vs. grid spacing and time step,
+"""Validation 6: bondline peak temperature vs. grid spacing and time step,
 at the baseline sized thickness. Each series refines one parameter with the other held fine; the
 error is measured against the finest run and the observed order is the log2 of successive ratios.
 

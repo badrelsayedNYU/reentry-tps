@@ -1,4 +1,4 @@
-"""Heating correlation and trajectory -> wall coupling (spec §3, §4). Test-only wall properties."""
+"""Heating correlation and trajectory -> wall coupling. Test-only wall properties."""
 
 import numpy as np
 import pytest

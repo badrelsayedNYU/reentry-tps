@@ -1,4 +1,4 @@
-"""Validation figures for the conduction solver against analytical solutions (spec §5.1-5.3).
+"""Validation figures for the conduction solver against analytical solutions.
 
 The properties here are test-only round numbers, not material data.
 Usage: python scripts/validate.py

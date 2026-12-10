@@ -1,4 +1,4 @@
-"""Trajectory -> stagnation heating -> wall conduction (spec §4, time coupling).
+"""Trajectory -> stagnation heating -> wall conduction (time coupling).
 
 The trajectory is solved first. Its Sutton–Graves heat flux q(t) is interpolated onto the
 conduction time steps and applied at the outer surface together with re-radiation:
@@ -61,7 +61,7 @@ class CoupledResult:
 
 def run(trajectory, wall, nose_radius, emissivity, T_initial, dt=0.1, soak_time=1800.0,
         hot_wall=False, back=None, theta=1.0):
-    """Couple a Trajectory to a Wall (spec §4). The bondline is taken as the interface between the
+    """Couple a Trajectory to a Wall. The bondline is taken as the interface between the
     first layer (heat shield) and the second."""
     t_traj = trajectory.t
     q_traj = sutton_graves(trajectory.rho, trajectory.V, nose_radius)

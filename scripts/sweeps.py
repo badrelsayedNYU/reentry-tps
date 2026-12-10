@@ -1,4 +1,4 @@
-"""Design studies (spec sections 6.2, 6.3): sensitivity of the sized heat shield to V_E, gamma_E,
+"""Design studies: sensitivity of the sized heat shield to V_E, gamma_E,
 beta and R_n, and a comparison of the candidate heat-shield materials at the baseline entry.
 
 Sweep ranges are fixed multiples / offsets around the baseline, listed in RANGES.
@@ -63,7 +63,7 @@ def main():
     fig.savefig(args.out / "figures" / "sweeps.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
-    # steep vs. shallow trade: peak heating up, heat load down (spec 6.2)
+    # steep vs. shallow trade: peak heating up, heat load down
     rows = results["gamma_E_deg"]
     if len(rows) < 2:
         raise SystemExit("entry-angle sweep produced fewer than two sized cases")
@@ -81,7 +81,7 @@ def main():
     fig.savefig(args.out / "figures" / "entry_angle_trade.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
-    # material comparison at the baseline entry (spec 6.3)
+    # material comparison at the baseline entry
     mat_lines = ["| Material | Density (kg/m³) | Thickness (cm) | Areal mass (kg/m²) | Peak surface T (K) | Max use T (K) |",
                  "|---|---|---|---|---|---|"]
     names, masses, thick = [], [], []

@@ -1,4 +1,4 @@
-"""Atmosphere models (spec §2.1).
+"""Atmosphere models.
 
   - Exponential: rho(h) = rho0 exp(-h/H), rho0 = 1.225 kg/m^3, H = 7200 m by default. This is the
     model the trajectory uses (and the one Allen–Eggers assumes).
@@ -32,7 +32,7 @@ _H_TOP = 84852.0  # geopotential altitude of 86 km geometric
 
 
 def exponential_density(h, rho0=RHO0, H=H_SCALE):
-    """rho(h) = rho0 exp(-h/H)  (spec §2.1)."""
+    """rho(h) = rho0 exp(-h/H)."""
     return rho0 * np.exp(-np.asarray(h, dtype=float) / H)
 
 

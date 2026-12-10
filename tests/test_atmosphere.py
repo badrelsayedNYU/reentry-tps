@@ -1,4 +1,4 @@
-"""Atmosphere models (spec §2.1).
+"""Atmosphere models.
 
 1976 reference values are read from the printed tables of U.S. Standard Atmosphere, 1976
 (NOAA-S/T 76-1562, NASA NTRS 19770009539), Table I, geometric altitude; pressures converted

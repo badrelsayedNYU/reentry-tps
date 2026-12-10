@@ -1,4 +1,4 @@
-"""Validation 2 (spec §5.2): finite slab, sudden surface temperature, adiabatic back face.
+"""Validation 2: finite slab, sudden surface temperature, adiabatic back face.
 
 Slab 0 <= x <= L at T_i; at t = 0+ the face x = 0 is held at T_s, x = L is adiabatic:
 
