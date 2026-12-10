@@ -1,4 +1,4 @@
-"""Validation 4 (spec §5.4) and the radiation / temperature-dependent-property checks (milestone 2).
+"""Validation 4 and the radiation / temperature-dependent-property checks (milestone 2).
 
 Energy conservation: with q_in the applied heating, q_rad = eps sigma (T_s^4 - T_inf^4) and q_back
 the flux leaving through the back face,
@@ -48,7 +48,7 @@ def test_energy_conservation_with_radiation_and_variable_properties(theta):
     supplied = np.sum(h * (theta * net[1:] + (1 - theta) * net[:-1]))
     stored = w.stored_energy(res.T_cells[-1]) - w.stored_energy(res.T_cells[0])
 
-    assert abs(supplied - stored) / stored < 1e-3                   # the spec's 0.1% criterion
+    assert abs(supplied - stored) / stored < 1e-3                   # 0.1% criterion
     assert abs(supplied - stored) / stored < 1e-6                   # in fact: closes to the iteration tolerance
     assert res.T_surface.max() > 1200.0                             # the T-dependent tables are exercised
     assert np.max(res.iterations) > 1                               # and the nonlinear loop is active

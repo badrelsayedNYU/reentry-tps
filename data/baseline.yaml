@@ -11,8 +11,8 @@ mission:
   beta: 400              # ballistic coefficient m/(C_D A) [kg/m^2]
   lift_to_drag: 0.3      # L/D [-] (0 = ballistic)
   nose_radius: 4.0       # stagnation-point nose radius R_n [m]
-  h_E: 120000            # entry interface [m] (spec section 2.2)
-  V_cutoff: 500          # end of the hypersonic heating phase [m/s] (spec section 2.2)
+  h_E: 120000            # entry interface [m]
+  V_cutoff: 500          # end of the hypersonic heating phase [m/s]
   source: "Assumed representative LEO lifting capsule: V_E = 7.8 km/s (circular-orbit speed), gamma_E = -1.5 deg, beta = 400 kg/m^2, L/D = 0.3 (Apollo CM trim), R_n = 4 m"
 
 wall:
@@ -22,7 +22,7 @@ wall:
   bondline_thickness: 0.0002      # [m] assumed RTV bond
   structure_thickness: 0.002      # [m] assumed aluminium skin
   initial_temperature: 295        # whole wall at entry interface [K]
-  hot_wall: false                 # spec section 3, optional correction
+  hot_wall: false                 # optional hot-wall correction
   source: "Assumed layup, not in RP-1289: 0.2 mm RTV-560, 2 mm aluminium skin, wall at 295 K before entry"
 
 numerics:                # set by the convergence study (milestone 5)

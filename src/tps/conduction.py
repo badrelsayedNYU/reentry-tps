@@ -1,4 +1,4 @@
-"""1D transient conduction through a multi-layer wall: implicit finite volume (spec §4).
+"""1D transient conduction through a multi-layer wall: implicit finite volume.
 
     rho c_p(T) dT/dt = d/dx( k(T) dT/dx ),   x = 0 at the hot surface
 
@@ -128,7 +128,7 @@ SIGMA = 5.670374419e-8  # Stefan–Boltzmann constant [W/(m^2 K^4)] (CODATA 2018
 
 
 class RadiatingFluxBC:
-    """Heated, re-radiating surface (spec §3, surface energy balance):
+    """Heated, re-radiating surface (surface energy balance):
 
         -k dT/dx|_surface = q(t, T_s) - eps sigma (T_s^4 - T_inf(t)^4)
 

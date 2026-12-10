@@ -97,7 +97,7 @@ All properties are from NASA RP-1289, *Thermal Protection Materials: Thermophysi
 | Two-layer steady state | series thermal resistance | exact to round-off; slope ratio = inverse conductivity ratio |
 | $k(T) = a + bT$ steady state | Kirchhoff transform | second-order convergence |
 | Constant heating with re-radiation | radiative equilibrium $\varepsilon\sigma(T^4 - T_\infty^4) = q$ | to 1e-6 |
-| **Energy conservation** with radiation and tabulated $k(T)$, $c_p(T)$ | $\int(q_{in} - q_{rad} - q_{back})\,dt = \Delta E_{stored}$ | **closes to 1e-13** (spec: 0.1%) |
+| **Energy conservation** with radiation and tabulated $k(T)$, $c_p(T)$ | $\int(q_{in} - q_{rad} - q_{back})\,dt = \Delta E_{stored}$ | **closes to 1e-13** (target: 0.1%) |
 
 ### Trajectory vs. Allen–Eggers
 

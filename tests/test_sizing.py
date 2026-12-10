@@ -1,4 +1,4 @@
-"""Sizing by root-finding and the configuration loader (spec section 6.1). Test-only properties."""
+"""Sizing by root-finding and the configuration loader. Test-only properties."""
 
 from dataclasses import replace
 from pathlib import Path

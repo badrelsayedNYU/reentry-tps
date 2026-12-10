@@ -1,4 +1,4 @@
-"""Point-mass entry trajectory and the Allen–Eggers ballistic solution (spec §2).
+"""Point-mass entry trajectory and the Allen–Eggers ballistic solution.
 
 Planar flight over a non-rotating spherical Earth (Vinh, Busemann & Culp, Hypersonic and
 Planetary Entry Flight Mechanics, ch. 2):
@@ -26,7 +26,7 @@ from tps.atmosphere import H_SCALE, RHO0
 
 R_EARTH = 6.371e6   # m, mean radius
 G0 = 9.80665        # m/s^2
-H_ENTRY = 120e3     # m, entry interface (spec §2.2)
+H_ENTRY = 120e3     # m, entry interface
 
 
 class SkipOutError(RuntimeError):
@@ -77,7 +77,7 @@ class Trajectory:
 
 def fly(vehicle, V_E, gamma_E_deg, h_E=H_ENTRY, H=H_SCALE, rho0=RHO0, V_cutoff=500.0,
         gravity=True, curvature=True, rtol=1e-8, atol=None, n_samples=None):
-    """Integrate from the entry interface until h = 0 or V = V_cutoff (RK45, spec §2.2).
+    """Integrate from the entry interface until h = 0 or V = V_cutoff (RK45).
     Raises SkipOutError if the vehicle climbs back above the entry interface."""
     beta, LD = vehicle.beta, vehicle.lift_to_drag
 
@@ -120,7 +120,7 @@ def fly(vehicle, V_E, gamma_E_deg, h_E=H_ENTRY, H=H_SCALE, rho0=RHO0, V_cutoff=5
     return Trajectory(t, V, g_ang, h, s, rho, accel, sol, vehicle, params)
 
 
-# ---------------------------------------------------------------- Allen–Eggers (spec §2.3)
+# ---------------------------------------------------------------- Allen–Eggers
 
 def allen_eggers_velocity(h, V_E, gamma_E_deg, beta, H=H_SCALE, rho0=RHO0):
     """V(h) = V_E exp[-rho(h) H / (2 beta |sin gamma_E|)]  (Allen & Eggers, NACA Report 1381, 1958)."""

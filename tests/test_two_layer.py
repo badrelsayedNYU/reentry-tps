@@ -1,4 +1,4 @@
-"""Validation 3 (spec §5.3): two-layer wall at steady state with fixed temperatures at both ends.
+"""Validation 3: two-layer wall at steady state with fixed temperatures at both ends.
 
 The profile is linear in each layer, and continuity of flux q = -k dT/dx at the interface gives
 slope_A / slope_B = k_B / k_A. The interface temperature follows from series thermal resistance:

@@ -1,4 +1,4 @@
-"""Heat-shield sizing (spec section 6).
+"""Heat-shield sizing.
 
 Sizing: find the smallest heat-shield thickness L for which the peak bondline temperature over the
 whole entry plus soak-back equals T_limit - margin. The peak decreases monotonically with L, so the
@@ -131,7 +131,7 @@ class SizingResult:
 
 
 def size(case, trajectory=None, L_lo=0.002, L_hi=0.25, tol=1e-4):
-    """Root-find on heat-shield thickness: peak T_bondline(L) = T_limit - margin (spec section 6.1)."""
+    """Root-find on heat-shield thickness: peak T_bondline(L) = T_limit - margin."""
     if not (0 < L_lo < L_hi and tol > 0):
         raise ValueError("require 0 < L_lo < L_hi and tol > 0")
     tr = trajectory or case.trajectory()

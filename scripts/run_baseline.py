@@ -1,4 +1,4 @@
-"""Baseline case (spec sections 6.1, 6.4, 6.5): size the heat shield, then plot time histories and
+"""Baseline case: size the heat shield, then plot time histories and
 temperature profiles through the wall at the sized thickness.
 
 Usage: python scripts/run_baseline.py [--materials ...] [--baseline ...] [--out ...]
@@ -22,7 +22,7 @@ def main():
     t, t_q, t_b = res.t, s["t_peak_q_s"], s["t_peak_T_bondline_s"]
     t_heat = tr.t[-1]
 
-    # ---- time histories on a shared axis (spec 6.4)
+    # ---- time histories on a shared axis
     fig, axes = plt.subplots(3, 2, figsize=(12, 9), sharex=True, layout="constrained")
     panels = [
         (axes[0, 0], tr.t, tr.h / 1e3, "altitude (km)"),
@@ -53,7 +53,7 @@ def main():
     fig.savefig(args.out / "figures" / "baseline_time_histories.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
-    # ---- temperature profiles through the wall (spec 6.5)
+    # ---- temperature profiles through the wall
     fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
     xs = np.r_[0.0, res.conduction.wall.x, res.conduction.wall.thickness]
     marks = [(t_q, "peak heating"), (t_heat, "end of heating"), (0.5 * (t_heat + t_b), "soak-back"),

@@ -1,4 +1,4 @@
-"""Validation 1 (spec §5.1): semi-infinite solid under a constant surface flux.
+"""Validation 1: semi-infinite solid under a constant surface flux.
 
     T(0, t) - T_i = (2 q / k) sqrt(alpha t / pi)        (Incropera, Fundamentals of Heat and Mass Transfer, §5.7)
 

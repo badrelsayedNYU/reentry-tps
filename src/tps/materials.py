@@ -113,7 +113,7 @@ def load_materials(path, require=None):
     Entries may be written in their source's units (`units: english`) so every number can be checked
     against the printed table; conversion to SI happens here. Refuses to return anything if a
     required entry (or, by default, anything in the file) still holds a TODO: material property
-    values are never guessed (spec ground rules).
+    values are never guessed.
     """
     import yaml
 
