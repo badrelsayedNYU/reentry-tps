@@ -3,8 +3,9 @@
 Base reference: AIAA journal figure guidelines (aiaa.org, "Guidelines for Journal Figures and
 Tables"): 3.25 in column width, lettering at least 8 pt at final size, lines at least 0.28 pt,
 line art at 600 dpi, uniform lettering across figures, SI or dual units, and no title inside the
-figure that repeats the caption. Colour rules, which AIAA leaves open, follow the Okabe-Ito
-colour-blind-safe palette for lines and perceptually uniform colormaps (viridis, cividis, RdBu)
+figure that repeats the caption. Colour rules, which AIAA leaves open, follow Paul Tol's "muted"
+colour-blind-safe palette for lines (house default since 2026-12-17; TOL_MUTED / SERIES) and
+perceptually uniform colormaps (viridis, cividis, RdBu)
 for one-sided fields; Mach-type fields use the "sonic split" map (mach_split) with the sonic line
 drawn as a key iso-line (KEY_LINE), or turbo where the split hides detail (blunt bodies);
 jet, rainbow and hsv are refused.
@@ -38,7 +39,24 @@ import matplotlib.pyplot as plt
 
 STYLE_FILE = Path(__file__).with_name("house.mplstyle")
 
-# Okabe & Ito (2008), "Color Universal Design"; also Wong, Nature Methods 8, 441 (2011).
+# Line/series colours: Paul Tol's "muted" qualitative scheme (personal.sron.nl/~pault, 2021),
+# distinct for the common colour-vision deficiencies and in print. SERIES is the default order
+# (also the matplotlib colour cycle in house.mplstyle): dark, saturated colours first; the light
+# sand and pale cyan last, for the 8th and 9th series only.
+TOL_MUTED = {
+    "indigo": "#332288",
+    "teal": "#44AA99",
+    "wine": "#882255",
+    "green": "#117733",
+    "rose": "#CC6677",
+    "olive": "#999933",
+    "purple": "#AA4499",
+    "cyan": "#88CCEE",
+    "sand": "#DDCC77",
+}
+SERIES = [TOL_MUTED[k] for k in ("indigo", "teal", "wine", "green", "rose", "olive", "purple", "cyan", "sand")]
+
+# Okabe & Ito (2008), "Color Universal Design". Former line default, kept so older scripts run.
 OKABE_ITO = {
     "black": "#000000",
     "orange": "#E69F00",
