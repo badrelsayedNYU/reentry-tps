@@ -7,6 +7,9 @@ Usage: python scripts/validate.py
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import house_style as hs
+
+hs.use("web")
 import numpy as np
 
 from tps.conduction import AdiabaticBC, FluxBC, Layer, TemperatureBC, Wall, solve
@@ -19,7 +22,7 @@ ALPHA = 1e-5
 
 
 def fig_conduction():
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.3), layout="constrained")
+    fig, axes = plt.subplots(1, 3, figsize=hs.fs(15, 4.3), layout="constrained")
 
     # 1. semi-infinite solid, constant flux
     ax = axes[0]
@@ -33,14 +36,14 @@ def fig_conduction():
     ax.set_xlabel("time (s)")
     ax.set_ylabel("surface temperature (K)")
     ax.set_title(r"Semi-infinite solid, $q$ = 100 kW/m$^2$")
-    ax.legend(fontsize=8)
+    ax.legend(fontsize="small")
 
     # 2. finite slab, sudden surface temperature
     ax = axes[1]
     L, Ts = 0.05, 1000.0
     wall = Wall([Layer(TEST, L, 40)])
     x = np.linspace(0, L, 300)
-    for tc, color in ((10, "tab:blue"), (60, "tab:orange"), (250, "tab:green"), (1000, "tab:red")):
+    for tc, color in ((10, "#0072B2"), (60, "#E69F00"), (250, "#009E73"), (1000, "#D55E00")):
         n = np.arange(200)[:, None]
         lam = (2 * n + 1) * np.pi / (2 * L)
         ex = Ts + (Ti - Ts) * np.sum(4 / ((2 * n + 1) * np.pi) * np.sin(lam * x) * np.exp(-lam**2 * ALPHA * tc), axis=0)
@@ -51,7 +54,7 @@ def fig_conduction():
     ax.set_xlabel("depth $x$ (mm)")
     ax.set_ylabel("temperature (K)")
     ax.set_title("Slab, sudden surface temperature, adiabatic back")
-    ax.legend(fontsize=8)
+    ax.legend(fontsize="x-small", loc="upper right", bbox_to_anchor=(1, 0.84))
 
     # 3. two-layer steady state
     ax = axes[2]
@@ -65,12 +68,12 @@ def fig_conduction():
     ax.plot(1e3 * xs, [Th, Th - qs * LA / 0.5, Tc], "k-", lw=1.2, label="exact (series resistance)")
     ax.plot(1e3 * wall.x, res.T_cells[-1], "o", mfc="none", ms=4, label="FV (stretched in layer A)")
     ax.axvline(1e3 * LA, color="0.6", ls=":", lw=1)
-    ax.text(1e3 * LA * 0.55, 1150, "layer A\n$k$ = 0.5", fontsize=8)
-    ax.text(1e3 * LA * 1.03, 1150, "layer B\n$k$ = 150", fontsize=8)
+    ax.text(1e3 * LA * 0.55, 1150, "layer A\n$k$ = 0.5", fontsize="small")
+    ax.text(1e3 * LA * 1.03, 1150, "layer B\n$k$ = 150", fontsize="small")
     ax.set_xlabel("depth $x$ (mm)")
     ax.set_ylabel("temperature (K)")
     ax.set_title("Two layers, steady state")
-    ax.legend(fontsize=8, loc="center left")
+    ax.legend(fontsize="small", loc="lower left")
 
     fig.suptitle("Conduction solver vs. analytical solutions (test-only properties)")
     out = ROOT / "figures" / "validation_conduction.png"
@@ -84,9 +87,9 @@ def fig_allen_eggers():
     VE, gE, beta = 7500.0, -20.0, 500.0
     veh = Vehicle(beta)
     ae = allen_eggers_peaks(VE, gE, beta)
-    runs = (("simulation, no gravity / flat Earth", fly(veh, VE, gE, gravity=False, curvature=False), "tab:blue", "--"),
-            ("simulation, full physics", fly(veh, VE, gE), "tab:red", "-"))
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.4), layout="constrained")
+    runs = (("simulation, no gravity / flat Earth", fly(veh, VE, gE, gravity=False, curvature=False), "#0072B2", "--"),
+            ("simulation, full physics", fly(veh, VE, gE), "#D55E00", "-"))
+    fig, axes = plt.subplots(1, 3, figsize=hs.fs(15, 4.4), layout="constrained")
 
     h = np.linspace(15e3, 120e3, 800)
     axes[0].plot(allen_eggers_velocity(h, VE, gE, beta) / VE, h / 1e3, "k-", lw=2.5, alpha=0.35, label="Allen–Eggers")
@@ -103,13 +106,13 @@ def fig_allen_eggers():
     for ax in axes[:2]:
         ax.set_ylabel("altitude (km)")
         ax.set_ylim(15, 80)
-        ax.legend(fontsize=7.5, loc="upper left")
-    axes[0].set_title(r"Velocity, $V_E$ = 7.5 km/s, $\gamma_E$ = -20°, $\beta$ = 500 kg/m$^2$", fontsize=10)
-    axes[1].set_title(f"Deceleration: peak {ae['decel']['a'] / G0:.1f} g (A–E)", fontsize=10)
+        ax.legend(fontsize="small", loc="upper left")
+    axes[0].set_title(r"Velocity, $V_E$ = 7.5 km/s, $\gamma_E$ = -20°, $\beta$ = 500 kg/m$^2$", fontsize="medium")
+    axes[1].set_title(f"Deceleration: peak {ae['decel']['a'] / G0:.1f} g (A–E)", fontsize="medium")
 
     ax = axes[2]
     gammas = np.array([-10.0, -15.0, -20.0, -30.0, -45.0, -60.0, -85.0])
-    for v, color in ((7500.0, "tab:red"), (15000.0, "tab:purple")):
+    for v, color in ((7500.0, "#D55E00"), (15000.0, "#CC79A7")):
         resid = []
         for g in gammas:
             tr = fly(veh, v, g)
@@ -119,9 +122,9 @@ def fig_allen_eggers():
         ax.axhline(100 * 2 * np.e * 7200 * G0 / v**2, color=color, ls=":", lw=1)
     ax.set_xlabel(r"entry angle $|\gamma_E|$ (deg)")
     ax.set_ylabel(r"$V$ at peak deceleration: simulation vs. A–E (%)")
-    ax.set_title("Residual: gravity along the path (steep), path curvature (shallow)\n"
-                 "dotted: gravity/drag ratio at peak deceleration, $2eHg/V_E^2$", fontsize=9)
-    ax.legend(fontsize=8)
+    ax.set_title("Residual: gravity along the path (steep),\npath curvature (shallow). Dotted: gravity/drag\n"
+                 "ratio at peak deceleration, $2eHg/V_E^2$", fontsize="small")
+    ax.legend(fontsize="small")
     out = ROOT / "figures" / "validation_allen_eggers.png"
     fig.savefig(out, dpi=200, bbox_inches="tight")
     plt.close(fig)

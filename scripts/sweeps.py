@@ -8,6 +8,9 @@ Usage: python scripts/sweeps.py [--materials ...] [--baseline ...] [--out ...]
 from dataclasses import replace
 
 import matplotlib.pyplot as plt
+import house_style as hs
+
+hs.use("web")
 import numpy as np
 from common import load, parse
 
@@ -41,7 +44,7 @@ def main():
     case = load(args)
     lines = ["| Parameter | Value | Thickness (cm) | Areal mass (kg/m²) | Peak q (W/cm²) | Heat load (MJ/m²) | Peak g |",
              "|---|---|---|---|---|---|---|"]
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8.5), layout="constrained")
+    fig, axes = plt.subplots(2, 2, figsize=hs.fs(12, 8.5), layout="constrained")
     results = {}
     for ax, (name, (label, values_of, scale)) in zip(axes.flat, RANGES.items()):
         rows = safe_sweep(case, name, values_of(getattr(case, name)))
@@ -50,7 +53,7 @@ def main():
             ax.set_visible(False)
             continue
         x = np.array([r["value"] for r in rows]) * scale
-        ax.plot(x, [100 * r["thickness"] for r in rows], "o-", color="tab:blue")
+        ax.plot(x, [100 * r["thickness"] for r in rows], "o-", color="#0072B2")
         ax.axvline(getattr(case, name) * scale, color="0.6", ls=":", lw=1)
         ax.set_xlabel(label)
         ax.set_ylabel("required thickness (cm)")
@@ -68,12 +71,12 @@ def main():
     if len(rows) < 2:
         raise SystemExit("entry-angle sweep produced fewer than two sized cases")
     g = -np.array([r["value"] for r in rows])
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4.2), layout="constrained")
+    fig, axes = plt.subplots(1, 3, figsize=hs.fs(14, 4.2), layout="constrained")
     axes[0].plot(g, [r["peak_q"] / 1e4 for r in rows], "o-")
     axes[0].set_ylabel(r"peak heat flux (W/cm$^2$)")
-    axes[1].plot(g, [r["heat_load"] / 1e6 for r in rows], "o-", color="tab:red")
+    axes[1].plot(g, [r["heat_load"] / 1e6 for r in rows], "o-", color="#D55E00")
     axes[1].set_ylabel(r"heat load (MJ/m$^2$)")
-    axes[2].plot(g, [100 * r["thickness"] for r in rows], "o-", color="tab:green")
+    axes[2].plot(g, [100 * r["thickness"] for r in rows], "o-", color="#009E73")
     axes[2].set_ylabel("required thickness (cm)")
     for ax in axes:
         ax.set_xlabel(r"entry angle $|\gamma_E|$ (deg)")
@@ -94,10 +97,10 @@ def main():
         thick.append(100 * r.thickness)
         mat_lines.append(f"| {c.shield.name} | {c.shield.rho:.0f} | {100 * r.thickness:.2f} | {r.areal_mass:.2f} | "
                          f"{r.peak_T_surface:.0f} | {c.shield.max_use_temperature:.0f} |")
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), layout="constrained")
-    axes[0].bar(names, thick, color="tab:blue")
+    fig, axes = plt.subplots(1, 2, figsize=hs.fs(11, 4.2), layout="constrained")
+    axes[0].bar(names, thick, color="#0072B2")
     axes[0].set_ylabel("required thickness (cm)")
-    axes[1].bar(names, masses, color="tab:orange")
+    axes[1].bar(names, masses, color="#E69F00")
     axes[1].set_ylabel(r"areal mass, all layers (kg/m$^2$)")
     fig.suptitle("Candidate heat-shield materials at the baseline entry")
     fig.savefig(args.out / "figures" / "materials.png", dpi=200, bbox_inches="tight")
