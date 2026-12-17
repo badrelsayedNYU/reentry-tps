@@ -13,6 +13,7 @@ from common import load, parse
 
 from tps.sizing import simulate, size
 from tps.trajectory import G0
+import legend_check
 
 
 def main():
@@ -38,21 +39,22 @@ def main():
     for ax, x, y, label in panels:
         ax.plot(x, y, lw=1.3)
         ax.set_ylabel(label)
-        ax.axvline(t_q, color="#D55E00", ls="--", lw=0.9)
-        ax.axvline(t_b, color="#CC79A7", ls=":", lw=1.1)
+        ax.axvline(t_q, color="#44AA99", ls="--", lw=0.9)
+        ax.axvline(t_b, color="#AA4499", ls=":", lw=1.1)
         ax.axvspan(t_heat, t[-1], color="0.93", zorder=0)
     axes[2, 0].axhline(case.shield.max_use_temperature, color="k", lw=0.8)
     axes[2, 0].text(t[-1], case.shield.max_use_temperature, "tile limit ", ha="right", va="bottom", fontsize="small")
     axes[2, 1].axhline(case.T_limit, color="k", lw=0.8)
     axes[2, 1].axhline(case.T_target, color="k", lw=0.8, ls="--")
     axes[2, 1].text(t[-1], case.T_limit, "limit ", ha="right", va="top", fontsize="small")
-    axes[0, 0].plot([], [], "--", color="#D55E00", label=f"peak heating, t = {t_q:.0f} s")
-    axes[0, 0].plot([], [], ":", color="#CC79A7", label=f"bondline peak, t = {t_b:.0f} s")
+    axes[0, 0].plot([], [], "--", color="#44AA99", label=f"peak heating, t = {t_q:.0f} s")
+    axes[0, 0].plot([], [], ":", color="#AA4499", label=f"bondline peak, t = {t_b:.0f} s")
     axes[0, 0].fill_between([], [], color="0.93", label="soak-back (no convective heating)")
     axes[0, 0].legend(fontsize="small")
     for ax in axes[2]:
         ax.set_xlabel("time from entry interface (s)")
     fig.suptitle(f"Baseline entry, {case.shield.name}, sized thickness {r.thickness * 100:.2f} cm")
+    legend_check.finalize(fig)
     fig.savefig(args.out / "figures" / "baseline_time_histories.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
@@ -70,6 +72,7 @@ def main():
     ax.set_ylabel("temperature (K)")
     ax.set_title("Heat soaking through the wall (dotted: layer interfaces)")
     ax.legend(fontsize="small")
+    legend_check.finalize(fig)
     fig.savefig(args.out / "figures" / "baseline_profiles.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 

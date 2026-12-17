@@ -16,6 +16,7 @@ import numpy as np
 from common import load, parse
 
 from tps.sizing import peak_bondline, size
+import legend_check
 
 
 def series(case, tr, L, field, values):
@@ -57,6 +58,7 @@ def main():
     axes[0].set_title("Space (uniform cells, $\\Delta t$ = 0.25 s)")
     axes[1].set_title("Time (backward Euler, 160 cells)")
     fig.suptitle(f"Convergence of the bondline peak temperature, {case.shield.name}, L = {L * 100:.2f} cm")
+    legend_check.finalize(fig)
     fig.savefig(args.out / "figures" / "convergence.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
     (args.out / "results" / "convergence.md").write_text("\n".join(lines) + "\n")
