@@ -5,7 +5,8 @@ Tables"): 3.25 in column width, lettering at least 8 pt at final size, lines at 
 line art at 600 dpi, uniform lettering across figures, SI or dual units, and no title inside the
 figure that repeats the caption. Colour rules, which AIAA leaves open, follow the Okabe-Ito
 colour-blind-safe palette for lines and perceptually uniform colormaps (viridis, cividis, RdBu)
-for fields; jet, rainbow, hsv and turbo are refused.
+for one-sided fields; Mach-type fields use the "sonic split" map (mach_split) with the sonic line
+drawn as a key iso-line (KEY_LINE); jet, rainbow, hsv and turbo are refused.
 
 Usage
 -----
@@ -154,6 +155,50 @@ def cmap(name: str = CMAP_SEQUENTIAL):
         raise ValueError(f"colormap {name!r} is not perceptually uniform; use "
                          f"{CMAP_SEQUENTIAL!r}, {CMAP_SEQUENTIAL_CVD!r} or {CMAP_DIVERGING!r}")
     return mpl.colormaps[name]
+
+
+# Mach-type fields (and any field with a physical threshold): the "sonic split" map, the house default
+# since 2026-12-17. Subsonic is blue (dark navy at rest, light blue just below M = 1); supersonic runs
+# cream just above M = 1, a calm peach at the free stream and deep red at the highest Mach number.
+# The hard break at the threshold shows where the flow goes subsonic without reading the colour bar,
+# and the calm free stream keeps the eye on the shock layer and wake. One-sided fields with no
+# threshold (pressure, density, temperature) keep CMAP_SEQUENTIAL.
+SPLIT_SUB = ("#08306B", "#2F7EBC", "#A9D0EA")      # 0 -> threshold
+SPLIT_SUP = ("#FFF1C9", "#F6B48A", "#A50F15")      # threshold -> free stream -> max
+SPLIT_SUP_TOP = "#EFA283"                           # max, when the free stream is the fastest flow
+
+
+def mach_split(vmax: float, free_stream: float | None = None, vmin: float = 0.0,
+               threshold: float = 1.0, n: int = 1024):
+    """Return (cmap, norm) for a Mach-type field on [vmin, vmax], split at `threshold`.
+
+    `free_stream` puts the calm peach tone at that value (default: middle of the supersonic range);
+    if it is at or near vmax (blunt bodies), peach sits mid-ramp and the ramp ends at a soft salmon
+    rather than deep red, so the free stream stays calm and the shock layer still shows gradation.
+    """
+    from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb
+    span = vmax - vmin
+    t = (threshold - vmin) / span
+    eps = 1e-6
+    sub = [(0.0, SPLIT_SUB[0]), (0.6 * t, SPLIT_SUB[1]), (t - eps, SPLIT_SUB[2])]
+    fs = free_stream if free_stream is not None else 0.5 * (threshold + vmax)
+    if fs >= vmax - 0.05 * span:
+        sup = [(t, SPLIT_SUP[0]), (0.5 * (t + 1.0), SPLIT_SUP[1]), (1.0, SPLIT_SUP_TOP)]
+    else:
+        sup = [(t, SPLIT_SUP[0]), ((fs - vmin) / span, SPLIT_SUP[1]), (1.0, SPLIT_SUP[2])]
+    stops = [(x, to_rgb(c)) for x, c in sub + sup]
+    cm = LinearSegmentedColormap.from_list("mach_split", stops, N=n)
+    return cm, Normalize(vmin, vmax)
+
+
+# Key iso-line (sonic line, stall boundary, zero crossing): bright cyan core on a black casing, so it
+# reads on both the dark and the light end of any colour map. Pair it with a direct text label.
+KEY_LINE = "#2EE6FF"
+
+
+def key_line(width: float = 1.2):
+    """Path effects for a key iso-line drawn with color=KEY_LINE and linewidth=width."""
+    return [pe.Stroke(linewidth=width + 1.5, foreground="black"), pe.Normal()]
 
 
 def halo(width: float = 2.5, color: str = "white"):
