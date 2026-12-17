@@ -6,7 +6,8 @@ line art at 600 dpi, uniform lettering across figures, SI or dual units, and no 
 figure that repeats the caption. Colour rules, which AIAA leaves open, follow the Okabe-Ito
 colour-blind-safe palette for lines and perceptually uniform colormaps (viridis, cividis, RdBu)
 for one-sided fields; Mach-type fields use the "sonic split" map (mach_split) with the sonic line
-drawn as a key iso-line (KEY_LINE); jet, rainbow, hsv and turbo are refused.
+drawn as a key iso-line (KEY_LINE), or turbo where the split hides detail (blunt bodies);
+jet, rainbow and hsv are refused.
 
 Usage
 -----
@@ -55,7 +56,10 @@ GREY = "#6E6E6E"                 # secondary annotations
 CMAP_SEQUENTIAL = "viridis"
 CMAP_SEQUENTIAL_CVD = "cividis"
 CMAP_DIVERGING = "RdBu_r"
-FORBIDDEN_CMAPS = {"jet", "rainbow", "hsv", "gist_rainbow", "turbo", "nipy_spectral", "gist_ncar"}
+FORBIDDEN_CMAPS = {"jet", "rainbow", "hsv", "gist_rainbow", "nipy_spectral", "gist_ncar"}
+# turbo is allowed for Mach fields where the sonic split hides detail (e.g. blunt bodies with a
+# fast free stream). Draw the sonic line in white on a black casing over it: turbo is cyan near M = 1.
+KEY_LINE_TURBO = "white"
 
 
 @dataclass(frozen=True)
@@ -157,31 +161,39 @@ def cmap(name: str = CMAP_SEQUENTIAL):
     return mpl.colormaps[name]
 
 
-# Mach-type fields: the "sonic split" map, the house default since 2026-12-17, on ONE FIXED Mach scale
-# so the same Mach number has the same colour in every figure. Subsonic is blue (navy at rest, light
-# blue just below M = 1); supersonic is cream just above M = 1, peach at M = 2, red at M = 3 and deep
-# red at M = 4 and above. The hard break at M = 1 shows where the flow goes subsonic at a glance.
-# One-sided fields with no threshold (pressure, density, temperature) keep CMAP_SEQUENTIAL.
-MACH_STOPS = (                     # (Mach number, colour); the break sits at M = 1
-    (0.0, "#08306B"), (0.6, "#2F7EBC"), (1.0 - 1e-6, "#A9D0EA"),
-    (1.0, "#FFF1C9"), (2.0, "#F6B48A"), (3.0, "#D6604D"), (4.0, "#A50F15"), (6.0, "#67000D"),
-)
+# Mach-type fields (and any field with a physical threshold): the "sonic split" map, the house default
+# since 2026-12-17. Subsonic is blue (dark navy at rest, light blue just below M = 1); supersonic runs
+# cream just above M = 1, a calm peach at the free stream and deep red at the highest Mach number.
+# The hard break at the threshold shows where the flow goes subsonic without reading the colour bar,
+# and the calm free stream keeps the eye on the shock layer and wake. One-sided fields with no
+# threshold (pressure, density, temperature) keep CMAP_SEQUENTIAL.
+SPLIT_SUB = ("#08306B", "#2F7EBC", "#A9D0EA")      # 0 -> threshold
+SPLIT_SUP = ("#FFF1C9", "#F6B48A", "#A50F15")      # threshold -> free stream -> max
+SPLIT_SUP_TOP = SPLIT_SUP[1]                        # free stream is always peach, also when it is the max
 
 
-def mach_split(vmax: float, free_stream: float | None = None, vmin: float = 0.0, n: int = 1024):
-    """Return (cmap, norm) for a Mach-number field shown on [vmin, vmax].
+def mach_split(vmax: float, free_stream: float | None = None, vmin: float = 0.0,
+               threshold: float = 1.0, n: int = 1024):
+    """Return (cmap, norm) for a Mach-type field on [vmin, vmax], split at `threshold`.
 
-    Colours come from the fixed MACH_STOPS scale, so a given Mach number looks the same in every
-    figure whatever vmax is; vmax only sets how much of the scale the colour bar shows.
-    `free_stream` is accepted for older call sites and ignored.
+    `free_stream` puts the calm peach tone at that value (default: middle of the supersonic range);
+    if it is at or near vmax (blunt bodies), the ramp ends at that same peach, so the free stream has
+    the same colour in every figure: cream just above M = 1, peach at the free stream, red only for
+    flow faster than the free stream.
     """
-    import numpy as np
-    from matplotlib.colors import ListedColormap, Normalize, to_rgb
-    xs = np.array([m for m, _ in MACH_STOPS])
-    cs = np.array([to_rgb(c) for _, c in MACH_STOPS])
-    m = np.linspace(vmin, vmax, n)
-    rgb = np.stack([np.interp(m, xs, cs[:, k]) for k in range(3)], axis=1)
-    return ListedColormap(rgb, name="mach_split"), Normalize(vmin, vmax)
+    from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb
+    span = vmax - vmin
+    t = (threshold - vmin) / span
+    eps = 1e-6
+    sub = [(0.0, SPLIT_SUB[0]), (0.6 * t, SPLIT_SUB[1]), (t - eps, SPLIT_SUB[2])]
+    fs = free_stream if free_stream is not None else 0.5 * (threshold + vmax)
+    if fs >= vmax - 0.05 * span:
+        sup = [(t, SPLIT_SUP[0]), (1.0, SPLIT_SUP_TOP)]
+    else:
+        sup = [(t, SPLIT_SUP[0]), ((fs - vmin) / span, SPLIT_SUP[1]), (1.0, SPLIT_SUP[2])]
+    stops = [(x, to_rgb(c)) for x, c in sub + sup]
+    cm = LinearSegmentedColormap.from_list("mach_split", stops, N=n)
+    return cm, Normalize(vmin, vmax)
 
 
 # Key iso-line (sonic line, stall boundary, zero crossing): bright cyan core on a black casing, so it
