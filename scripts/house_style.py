@@ -165,7 +165,7 @@ def cmap(name: str = CMAP_SEQUENTIAL):
 # threshold (pressure, density, temperature) keep CMAP_SEQUENTIAL.
 SPLIT_SUB = ("#08306B", "#2F7EBC", "#A9D0EA")      # 0 -> threshold
 SPLIT_SUP = ("#FFF1C9", "#F6B48A", "#A50F15")      # threshold -> free stream -> max
-SPLIT_SUP_TOP = "#EFA283"                           # max, when the free stream is the fastest flow
+SPLIT_SUP_TOP = SPLIT_SUP[1]                        # free stream is always peach, also when it is the max
 
 
 def mach_split(vmax: float, free_stream: float | None = None, vmin: float = 0.0,
@@ -173,8 +173,9 @@ def mach_split(vmax: float, free_stream: float | None = None, vmin: float = 0.0,
     """Return (cmap, norm) for a Mach-type field on [vmin, vmax], split at `threshold`.
 
     `free_stream` puts the calm peach tone at that value (default: middle of the supersonic range);
-    if it is at or near vmax (blunt bodies), peach sits mid-ramp and the ramp ends at a soft salmon
-    rather than deep red, so the free stream stays calm and the shock layer still shows gradation.
+    if it is at or near vmax (blunt bodies), the ramp ends at that same peach, so the free stream has
+    the same colour in every figure: cream just above M = 1, peach at the free stream, red only for
+    flow faster than the free stream.
     """
     from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb
     span = vmax - vmin
@@ -183,7 +184,7 @@ def mach_split(vmax: float, free_stream: float | None = None, vmin: float = 0.0,
     sub = [(0.0, SPLIT_SUB[0]), (0.6 * t, SPLIT_SUB[1]), (t - eps, SPLIT_SUB[2])]
     fs = free_stream if free_stream is not None else 0.5 * (threshold + vmax)
     if fs >= vmax - 0.05 * span:
-        sup = [(t, SPLIT_SUP[0]), (0.5 * (t + 1.0), SPLIT_SUP[1]), (1.0, SPLIT_SUP_TOP)]
+        sup = [(t, SPLIT_SUP[0]), (1.0, SPLIT_SUP_TOP)]
     else:
         sup = [(t, SPLIT_SUP[0]), ((fs - vmin) / span, SPLIT_SUP[1]), (1.0, SPLIT_SUP[2])]
     stops = [(x, to_rgb(c)) for x, c in sub + sup]
