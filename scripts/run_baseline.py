@@ -5,6 +5,9 @@ Usage: python scripts/run_baseline.py [--materials ...] [--baseline ...] [--out 
 """
 
 import matplotlib.pyplot as plt
+import house_style as hs
+
+hs.use("web")
 import numpy as np
 from common import load, parse
 
@@ -23,7 +26,7 @@ def main():
     t_heat = tr.t[-1]
 
     # ---- time histories on a shared axis
-    fig, axes = plt.subplots(3, 2, figsize=(12, 9), sharex=True, layout="constrained")
+    fig, axes = plt.subplots(3, 2, figsize=hs.fs(12, 9), sharex=True, layout="constrained")
     panels = [
         (axes[0, 0], tr.t, tr.h / 1e3, "altitude (km)"),
         (axes[0, 1], tr.t, tr.V / 1e3, "velocity (km/s)"),
@@ -35,18 +38,18 @@ def main():
     for ax, x, y, label in panels:
         ax.plot(x, y, lw=1.3)
         ax.set_ylabel(label)
-        ax.axvline(t_q, color="tab:red", ls="--", lw=0.9)
-        ax.axvline(t_b, color="tab:purple", ls=":", lw=1.1)
+        ax.axvline(t_q, color="#D55E00", ls="--", lw=0.9)
+        ax.axvline(t_b, color="#CC79A7", ls=":", lw=1.1)
         ax.axvspan(t_heat, t[-1], color="0.93", zorder=0)
     axes[2, 0].axhline(case.shield.max_use_temperature, color="k", lw=0.8)
-    axes[2, 0].text(t[-1], case.shield.max_use_temperature, " tile limit", va="center", fontsize=8)
+    axes[2, 0].text(t[-1], case.shield.max_use_temperature, "tile limit ", ha="right", va="bottom", fontsize="small")
     axes[2, 1].axhline(case.T_limit, color="k", lw=0.8)
     axes[2, 1].axhline(case.T_target, color="k", lw=0.8, ls="--")
-    axes[2, 1].text(t[-1], case.T_limit, " limit", va="center", fontsize=8)
-    axes[0, 0].plot([], [], "--", color="tab:red", label=f"peak heating, t = {t_q:.0f} s")
-    axes[0, 0].plot([], [], ":", color="tab:purple", label=f"bondline peak, t = {t_b:.0f} s")
+    axes[2, 1].text(t[-1], case.T_limit, "limit ", ha="right", va="top", fontsize="small")
+    axes[0, 0].plot([], [], "--", color="#D55E00", label=f"peak heating, t = {t_q:.0f} s")
+    axes[0, 0].plot([], [], ":", color="#CC79A7", label=f"bondline peak, t = {t_b:.0f} s")
     axes[0, 0].fill_between([], [], color="0.93", label="soak-back (no convective heating)")
-    axes[0, 0].legend(fontsize=8)
+    axes[0, 0].legend(fontsize="small")
     for ax in axes[2]:
         ax.set_xlabel("time from entry interface (s)")
     fig.suptitle(f"Baseline entry, {case.shield.name}, sized thickness {r.thickness * 100:.2f} cm")
@@ -54,7 +57,7 @@ def main():
     plt.close(fig)
 
     # ---- temperature profiles through the wall
-    fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
+    fig, ax = plt.subplots(figsize=hs.fs(8, 5), layout="constrained")
     xs = np.r_[0.0, res.conduction.wall.x, res.conduction.wall.thickness]
     marks = [(t_q, "peak heating"), (t_heat, "end of heating"), (0.5 * (t_heat + t_b), "soak-back"),
              (t_b, "bondline peak"), (t[-1], "end of run")]
@@ -66,7 +69,7 @@ def main():
     ax.set_xlabel("depth from the hot surface (mm)")
     ax.set_ylabel("temperature (K)")
     ax.set_title("Heat soaking through the wall (dotted: layer interfaces)")
-    ax.legend(fontsize=8)
+    ax.legend(fontsize="small")
     fig.savefig(args.out / "figures" / "baseline_profiles.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 

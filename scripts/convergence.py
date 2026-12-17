@@ -8,6 +8,10 @@ Usage: python scripts/convergence.py [--materials ...] [--baseline ...] [--out .
 from dataclasses import replace
 
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+import house_style as hs
+
+hs.use("web")
 import numpy as np
 from common import load, parse
 
@@ -29,7 +33,7 @@ def main():
     T_cells = series(replace(case, dt=0.25, shield_stretch=1.0), tr, L, "shield_cells", cells)
     T_dt = series(replace(case, shield_cells=160), tr, L, "dt", dts)
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=hs.fs(12, 4.5), layout="constrained")
     lines = ["| Refinement | Values | Peak bondline T (K) | Error vs finest (K) | Observed order |",
              "|---|---|---|---|---|"]
     for ax, x, T, label, name in ((axes[0], L / cells, T_cells, r"heat-shield cell size $\Delta x$ (mm)", "cells"),
@@ -40,9 +44,12 @@ def main():
         ax.loglog(xx, err, "o-", label="|T_peak - T_peak(finest)|")
         ref = 2 if name == "cells" else 1
         ax.loglog(xx, err[-1] * (xx / xx[-1]) ** ref, "k--", lw=0.8, label=f"slope {ref}")
+        ax.set_xticks(xx)
+        ax.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.2g"))
+        ax.xaxis.set_minor_formatter(mticker.NullFormatter())
         ax.set_xlabel(label)
         ax.set_ylabel("bondline peak error (K)")
-        ax.legend(fontsize=8)
+        ax.legend(fontsize="small")
         for i, v in enumerate(cells if name == "cells" else dts):
             lines.append(f"| {name} | {v:g} | {T[i]:.3f} | {abs(T[i] - T[-1]) if i < len(T) - 1 else 0:.3f} | "
                          f"{order[i - 1]:.2f} |" if 0 < i < len(T) - 1 else
