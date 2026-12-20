@@ -3,7 +3,7 @@
 1. With gravity and curvature switched off, the equations of motion reduce exactly to the
    Allen–Eggers assumptions, so the integrated trajectory must match the analytic one to
    integration accuracy.
-2. With full physics (the baseline case: V_E = 7.5 km/s, gamma_E = -20 deg, beta = 500 kg/m^2), the
+2. With full physics (the steep ballistic case: V_E = 7.5 km/s, gamma_E = -20 deg, beta = 500 kg/m^2), the
    residual is the along-path gravity term g sin(gamma) that Allen–Eggers neglects: the vehicle is
    slightly faster at every altitude (V/V_E at peak deceleration 0.6127 vs e^-1/2 = 0.6065, +1.0%;
    at peak heating 0.8571 vs e^-1/6 = 0.8465, +1.25%; peak load 52.6 g vs 50.1 g, +4.9%, of which

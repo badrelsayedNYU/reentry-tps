@@ -104,7 +104,7 @@ All properties are from NASA RP-1289, *Thermal Protection Materials: Thermophysi
 ![Allen–Eggers validation](figures/validation_allen_eggers.png)
 
 Allen & Eggers' ballistic solution assumes constant flight-path angle and no gravity. With gravity
-and curvature switched off, the integrated trajectory reproduces it to 1e-6. With full physics, on
+and curvature switched off, the integrated trajectory reproduces it to 1e-5. With full physics, on
 the steep ballistic case ($V_E$ = 7.5 km/s, $\gamma_E$ = −20°, $\beta$ = 500 kg/m²):
 
 | | Allen–Eggers | Simulation | Difference |
@@ -143,7 +143,7 @@ A representative low-Earth-orbit lifting capsule, stated as a design assumption 
 | Heat shield | LI-900, sized | NASA RP-1289 |
 | Bondline / structure | 0.2 mm RTV-560, 2 mm Al 2219 | assumed layup; thicknesses are not in RP-1289 |
 | Initial temperature | 295 K | wall at room temperature before entry |
-| Bondline limit | 450 K, sized to 430 K | Al 2219 maximum-use temperature, RP-1289 p. 19-2; 20 K is a design margin |
+| Bondline/structure limit | 450 K, sized to 430 K | Al 2219 maximum-use temperature, RP-1289 p. 19-2; 20 K is a design margin |
 
 The aluminium limit governs. RTV-560's own limit is 561 K, and the adhesive sits on the skin.
 
