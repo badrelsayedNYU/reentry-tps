@@ -33,7 +33,7 @@ def fig_conduction():
     for n, dt, mk in ((25, 4.0, "s"), (200, 0.5, "o")):
         res = solve(Wall([Layer(TEST, 1.0, n, 1.05 if n == 25 else 1.02)]), Ti, 100, dt, FluxBC(q), AdiabaticBC())
         ax.plot(res.t[::max(1, len(res.t) // 25)], res.T_surface[::max(1, len(res.t) // 25)], mk,
-                mfc="none", ms=5, label=f"FV, {n} cells, $\\Delta t$ = {dt:g} s")
+                mfc="none", ms=5, label=f"finite volume, {n} cells, $\\Delta t$ = {dt:g} s")
     ax.set_xlabel("time (s)")
     ax.set_ylabel("surface temperature (K)")
     ax.set_title(r"Semi-infinite solid, $q$ = 100 kW/m$^2$")
@@ -67,10 +67,10 @@ def fig_conduction():
     qs = (Th - Tc) / (LA / 0.5 + LB / 150.0)
     xs = np.array([0, LA, LA + LB])
     ax.plot(1e3 * xs, [Th, Th - qs * LA / 0.5, Tc], "k-", lw=1.2, label="exact (series resistance)")
-    ax.plot(1e3 * wall.x, res.T_cells[-1], "o", mfc="none", ms=4, label="FV (stretched in layer A)")
+    ax.plot(1e3 * wall.x, res.T_cells[-1], "o", mfc="none", ms=4, label="finite volume (stretched in layer A)")
     ax.axvline(1e3 * LA, color="0.6", ls=":", lw=1)
-    ax.text(1e3 * LA * 0.55, 1170, "layer A\n$k$ = 0.5", fontsize="small", va="top")
-    ax.text(1e3 * LA * 1.03, 1170, "layer B\n$k$ = 150", fontsize="small", va="top")
+    ax.text(1e3 * LA * 0.55, 1170, "layer A\n$k$ = 0.5 W/(m·K)", fontsize="small", va="top")
+    ax.text(1e3 * LA * 1.03, 1170, "layer B\n$k$ = 150\nW/(m·K)", fontsize="small", va="top")
     ax.set_xlabel("depth $x$ (mm)")
     ax.set_ylabel("temperature (K)")
     ax.set_title("Two layers, steady state")
@@ -91,7 +91,10 @@ def fig_allen_eggers():
     ae = allen_eggers_peaks(VE, gE, beta)
     runs = (("simulation, no gravity / flat Earth", fly(veh, VE, gE, gravity=False, curvature=False), "#332288", "--"),
             ("simulation, full physics", fly(veh, VE, gE), "#44AA99", "-"))
-    fig, axes = plt.subplots(1, 3, figsize=hs.fs(15, 4.4), layout="constrained")
+    # two panels on top and the residual below: three side by side were unreadable at README width
+    fig = plt.figure(figsize=hs.fs(10, 8.6), layout="constrained")
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1.0])
+    axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])]
 
     h = np.linspace(15e3, 120e3, 800)
     axes[0].plot(allen_eggers_velocity(h, VE, gE, beta) / VE, h / 1e3, "k-", lw=2.5, alpha=0.35, label="Allen–Eggers")
@@ -124,8 +127,8 @@ def fig_allen_eggers():
         ax.axhline(100 * 2 * np.e * 7200 * G0 / v**2, color=color, ls=":", lw=1)
     ax.set_xlabel(r"entry angle $|\gamma_E|$ (deg)")
     ax.set_ylabel("$V$ at peak deceleration:\nsimulation vs. A–E (%)")
-    ax.set_title("Residual: gravity along the path (steep),\npath curvature (shallow). Dotted: gravity/drag\n"
-                 "ratio at peak deceleration, $2eHg/V_E^2$", fontsize="small")
+    ax.set_title("Residual: gravity along the path (steep), path curvature (shallow).\n"
+                 "Dotted: gravity/drag ratio at peak deceleration, $2eHg/V_E^2$", fontsize="medium")
     ax.legend(fontsize="small")
     out = ROOT / "figures" / "validation_allen_eggers.png"
     legend_check.finalize(fig)

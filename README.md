@@ -115,8 +115,9 @@ the steep ballistic case ($V_E$ = 7.5 km/s, $\gamma_E$ = −20°, $\beta$ = 500 
 
 The residual is the gravity component along the path, which Allen–Eggers neglects: it keeps the
 vehicle slightly faster at every altitude. Its size relative to drag at peak deceleration is
-$2eHg/V_E^2$, so doubling the entry speed should cut it about fourfold — the simulation shows
-exactly that (right panel). For shallow entries, path curvature takes over as the dominant effect.
+$2eHg/V_E^2$, so doubling the entry speed should cut it about fourfold. The simulation shows
+that for steep entries (lower panel: 3.8 times at 60°). At shallower angles the cut is smaller
+(2.8 times at 30°, 1.7 times at 20°), because path curvature takes over as the dominant effect.
 
 ### Grid and time-step convergence
 
