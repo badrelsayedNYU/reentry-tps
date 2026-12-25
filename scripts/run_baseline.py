@@ -43,12 +43,18 @@ def main():
         ax.axvline(t_b, color="#AA4499", ls=":", lw=1.1)
         ax.axvspan(t_heat, t[-1], color="0.93", zorder=0)
     axes[2, 0].axhline(case.shield.max_use_temperature, color="k", lw=0.8)
-    axes[2, 0].text(t[-1], case.shield.max_use_temperature, "tile limit ", ha="right", va="bottom", fontsize="small")
+    axes[2, 0].text(t[-1], case.shield.max_use_temperature, f"tile limit {case.shield.max_use_temperature:.0f} K ",
+                    ha="right", va="bottom", fontsize="small")
     axes[2, 1].axhline(case.T_limit, color="k", lw=0.8)
     axes[2, 1].axhline(case.T_target, color="k", lw=0.8, ls="--")
-    axes[2, 1].text(t[-1], case.T_limit, "limit ", ha="right", va="top", fontsize="small")
+    # both labels sit at the left, where the bondline is still near its starting temperature
+    axes[2, 1].text(0.02 * t[-1], case.T_limit, f"aluminium limit {case.T_limit:.0f} K", ha="left", va="bottom",
+                    fontsize="small")
+    axes[2, 1].text(0.02 * t[-1], case.T_target, f"sizing target {case.T_target:.0f} K", ha="left", va="top",
+                    fontsize="small")
+    axes[2, 1].set_ylim(top=case.T_limit + 0.12 * (case.T_limit - res.T_bondline.min()))
     axes[0, 0].plot([], [], "--", color="#44AA99", label=f"peak heating, t = {t_q:.0f} s")
-    axes[0, 0].plot([], [], ":", color="#AA4499", label=f"bondline peak, t = {t_b:.0f} s")
+    axes[0, 0].plot([], [], ":", color="#AA4499", label=f"bondline peak, t $\\approx$ {round(t_b, -1):.0f} s")
     axes[0, 0].fill_between([], [], color="0.93", label="soak-back (no convective heating)")
     axes[0, 0].legend(fontsize="small")
     for ax in axes[2]:
@@ -65,7 +71,8 @@ def main():
              (t_b, "bondline peak"), (t[-1], "end of run")]
     for tm, label in marks:
         i = int(np.argmin(np.abs(t - tm)))
-        ax.plot(1e3 * xs, res.conduction.T[i], label=f"t = {t[i]:.0f} s ({label})")
+        when = f"t $\\approx$ {round(t[i], -1):.0f} s" if label == "bondline peak" else f"t = {t[i]:.0f} s"
+        ax.plot(1e3 * xs, res.conduction.T[i], label=f"{when} ({label})")
     for x_if in res.conduction.wall.interfaces:
         ax.axvline(1e3 * x_if, color="0.6", ls=":", lw=1)
     ax.set_xlabel("depth from the hot surface (mm)")

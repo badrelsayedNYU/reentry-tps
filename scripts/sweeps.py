@@ -40,6 +40,39 @@ def safe_sweep(case, name, values):
     return rows
 
 
+def fig_materials(names, thick, masses, peaks, limits):
+    """Thickness, mass and the surface-temperature check for each tile. One colour per tile; a tile over
+    its surface limit is hatched and labelled."""
+    ok = [p <= lim for p, lim in zip(peaks, limits)]
+    colors = [hs.SERIES[k % len(hs.SERIES)] for k in range(len(names))]
+    fig, axes = plt.subplots(1, 3, figsize=hs.fs(11, 4.4), layout="constrained")
+    for ax, values, label, fmt in ((axes[0], thick, "required thickness (cm)", "{:.2f}"),
+                                   (axes[1], masses, r"areal mass, all layers (kg/m$^2$)", "{:.1f}")):
+        bars = ax.bar(names, values, color=colors)
+        for bar, o in zip(bars, ok):
+            if not o:
+                bar.set(hatch="//", edgecolor="white", linewidth=0)
+        ax.bar_label(bars, [fmt.format(v) for v in values], padding=2, fontsize="small")
+        ax.set_ylabel(label)
+        ax.set_ylim(0, 1.12 * max(values))
+    ax = axes[2]
+    x = np.arange(len(names))
+    ax.hlines(limits, x - 0.38, x + 0.38, color="black", lw=1.6)
+    ax.scatter(x, peaks, s=60, color=colors, zorder=3)
+    for xi, p, lim, o in zip(x, peaks, limits, ok):
+        ax.text(xi, lim + 25, f"limit {lim:.0f} K", ha="center", va="bottom", fontsize="small")
+        ax.text(xi, p - 30, f"{p:.0f} K\n" + ("within limit" if o else "over limit"), ha="center", va="top",
+                fontsize="small", fontweight="normal" if o else "bold")
+    ax.set_xticks(x, names)
+    ax.set_xlim(-0.6, len(names) - 0.4)
+    ax.set_ylim(min(peaks) - 260, max(limits) + 140)
+    ax.set_ylabel("peak surface temperature (K)")
+    light = int(np.argmin(masses))
+    fig.suptitle(f"Baseline entry: {names[light]} gives the lightest wall"
+                 + ("" if ok[light] else " but exceeds its surface temperature limit (hatched)"))
+    return fig
+
+
 def main():
     args = parse(__doc__)
     case = load(args)
@@ -90,7 +123,7 @@ def main():
     # material comparison at the baseline entry
     mat_lines = ["| Material | Density (kg/m³) | Thickness (cm) | Areal mass (kg/m²) | Peak surface T (K) | Max use T (K) |",
                  "|---|---|---|---|---|---|"]
-    names, masses, thick = [], [], []
+    names, masses, thick, peaks, limits = [], [], [], [], []
     tr = case.trajectory()
     for key in MATERIALS:
         c = load(args, shield=key)
@@ -98,14 +131,11 @@ def main():
         names.append(c.shield.name.split()[0])
         masses.append(r.areal_mass)
         thick.append(100 * r.thickness)
+        peaks.append(r.peak_T_surface)
+        limits.append(c.shield.max_use_temperature)
         mat_lines.append(f"| {c.shield.name} | {c.shield.rho:.0f} | {100 * r.thickness:.2f} | {r.areal_mass:.2f} | "
                          f"{r.peak_T_surface:.0f} | {c.shield.max_use_temperature:.0f} |")
-    fig, axes = plt.subplots(1, 2, figsize=hs.fs(11, 4.2), layout="constrained")
-    axes[0].bar(names, thick, color="#332288")
-    axes[0].set_ylabel("required thickness (cm)")
-    axes[1].bar(names, masses, color="#999933")
-    axes[1].set_ylabel(r"areal mass, all layers (kg/m$^2$)")
-    fig.suptitle("Candidate heat-shield materials at the baseline entry")
+    fig = fig_materials(names, thick, masses, peaks, limits)
     legend_check.finalize(fig)
     fig.savefig(args.out / "figures" / "materials.png", dpi=200, bbox_inches="tight")
     plt.close(fig)

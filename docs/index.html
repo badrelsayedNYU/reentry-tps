@@ -678,7 +678,7 @@ const TPS = (() => {
     const x = valid.map(r => r.value), span = Math.max(...x)-Math.min(...x) || 1, C = css();
     for (const [id, values, title, units] of [["cSweepL", valid.map(r => r.thickness*100), "Sized tile thickness", "cm"], ["cSweepMass", valid.map(r => r.mass), "Wall areal mass", "kg/m²"]]) {
       $(id).hidden = false;
-      chart(id, { title, xlabel: studyLabels[p.sweepKey], xlim:[Math.min(...x)-0.04*span,Math.max(...x)+0.04*span], ylim:[0,Math.max(...values)*1.15], yfmt:v => v.toFixed(1)+" "+units, series:[], markers:x.map((v,i)=>({x:v,y:values[i],color:C.cool,label:""})) }, C);
+      chart(id, { title: `${title} (${units})`, xlabel: studyLabels[p.sweepKey], xlim:[Math.min(...x)-0.04*span,Math.max(...x)+0.04*span], ylim:[0,Math.max(...values)*1.15], yfmt:v => v.toFixed(1), series:[], markers:x.map((v,i)=>({x:v,y:values[i],color:C.cool,label:""})) }, C);
     }
   }
   function drawProfile() {
@@ -759,7 +759,7 @@ const TPS = (() => {
     chart("cT", { title: "Wall temperatures", xlabel: "time from entry interface (min)", xlim: [0, Math.ceil(r.tEnd / 60 / 10) * 10], ylim: [250, Math.max(r.peakTs, M.maxT) * 1.08], yfmt: v => v + " K",
       series: [{ x: tmin, y: hst.Ts, color: C.heat, label: "tile surface" }, { x: tmin, y: hst.Tb, color: C.cool, label: "bondline" }, { x: tmin, y: hst.Tback, color: C.back, dash: [3, 3], width: 1.3, label: "inner skin" }],
       hlines: [{ y: M.maxT, color: C.bad, label: `tile max use ${M.maxT.toFixed(0)} K` }, { y: LIMIT_BOND, color: C.limit, label: `aluminium limit ${LIMIT_BOND} K` }],
-      markers: [{ x: r.tPeakTb / 60, y: r.peakTb, color: C.cool, label: `bondline peak ${r.peakTb.toFixed(0)} K` }] }, C);
+      markers: [{ x: r.tPeakTb / 60, y: r.peakTb, color: C.cool, label: `bondline peak ${r.peakTb.toFixed(0)} K`, align: "right", dy: -14 }] }, C);
     drawLayup(C); drawProfile(); drawStudy();
   }
 
